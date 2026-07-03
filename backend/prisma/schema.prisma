@@ -80,10 +80,19 @@ model User {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   deletedAt    DateTime?
+  lastLoginAt DateTime?
+  lastLoginIp String? @db.VarChar(100)
+  lastLoginUserAgent String? @db.VarChar(1000)
+  lastLoginCountry String? @db.VarChar(100)
+  lastLoginRegion String? @db.VarChar(150)
+  lastLoginCity String? @db.VarChar(150)
+  lastLoginTimezone String? @db.VarChar(100)
+  lastLoginIsp String? @db.VarChar(255)
 
   role              Role              @relation(fields: [roleId], references: [id])
   adminCityAccesses AdminCityAccess[]
   adminDepartmentAccesses AdminDepartmentAccess[]
+  adminLoginLogs AdminLoginLog[] @relation("AdminLoginUser")
 
   sentNotifications Notification[] @relation("NotificationSender")
 
@@ -619,6 +628,38 @@ model SyncLog {
   createdAt DateTime @default(now())
 
   @@map("sync_logs")
+}
+
+model AdminLoginLog {
+  id Int @id @default(autoincrement())
+
+  userId Int?
+  login String @db.VarChar(100)
+  userName String? @db.VarChar(255)
+  roleCode String? @db.VarChar(80)
+
+  success Boolean @default(false)
+  failureReason String? @db.VarChar(255)
+
+  ipAddress String? @db.VarChar(100)
+  userAgent String? @db.VarChar(1000)
+  locationCountry String? @db.VarChar(100)
+  locationRegion String? @db.VarChar(150)
+  locationCity String? @db.VarChar(150)
+  locationTimezone String? @db.VarChar(100)
+  locationIsp String? @db.VarChar(255)
+
+  createdAt DateTime @default(now())
+
+  user User? @relation("AdminLoginUser", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([userId])
+  @@index([login])
+  @@index([success])
+  @@index([locationCountry])
+  @@index([locationCity])
+  @@map("admin_login_logs")
 }
 
 model AdminActionLog {

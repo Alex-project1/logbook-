@@ -1,9 +1,6 @@
 import type { Request, Response } from "express";
 import { prisma } from "../../config/prisma";
-import {
-  buildCityAccessWhere,
-  getAllowedCityIds,
-} from "../../utils/admin-access";
+import { buildCityAccessWhere } from "../../utils/admin-access";
 
 type CustomReportMetric =
   | "totalShifts"
@@ -1068,26 +1065,48 @@ function buildCharts(params: {
   };
 }
 
-type CustomReportAccessError = Error & {
-  statusCode?: number;
-};
 
-function createCustomReportAccessError(message: string) {
-  const error = new Error(message) as CustomReportAccessError;
-  error.statusCode = 403;
-  return error;
+
+export async function getCustomReportReferences(req: Request, res: Response) {
+  try {
+    const cities = await prisma.city.findMany({
+      where: {
+        deletedAt: null,
+        isActive: true,
+      },
+      select: {
+        id: true,
+        name: true,
+        isActive: true,
+        deletedAt: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+      orderBy: {
+        name: "asc",
+      },
+    });
+
+    return res.json({
+      data: {
+        cities,
+      },
+    });
+  } catch (error) {
+    console.error("getCustomReportReferences error:", error);
+
+    return res.status(500).json({
+      message: "Внутрішня помилка сервера",
+    });
+  }
 }
 
 export async function buildCustomReportPayload(req: Request) {
   const cityId = parseNumber(req.query.cityId);
 
-  const allowedCityIds = await getAllowedCityIds(req);
-
-  if (allowedCityIds !== null && cityId && !allowedCityIds.includes(cityId)) {
-    throw createCustomReportAccessError(
-      "Недостатньо прав для обраного міста",
-    );
-  }
+  // Custom report intentionally ignores city-access restrictions.
+  // Other report endpoints still use the normal city access rules.
+  const allowedCityIds: number[] | null = null;
 
   const dateFrom = parseDate(req.query.dateFrom);
   const dateTo = parseDate(req.query.dateTo);
@@ -1204,20 +1223,6 @@ export async function getCustomReport(req: Request, res: Response) {
 
     return res.json(payload);
   } catch (error) {
-    const statusCode =
-      error instanceof Error && "statusCode" in error
-        ? Number((error as CustomReportAccessError).statusCode)
-        : 500;
-
-    if (statusCode === 403) {
-      return res.status(403).json({
-        message:
-          error instanceof Error
-            ? error.message
-            : "Недостатньо прав для обраного міста",
-      });
-    }
-
     console.error("getCustomReport error:", error);
 
     return res.status(500).json({

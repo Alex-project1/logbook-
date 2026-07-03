@@ -1,11 +1,11 @@
 import { Fragment, useEffect, useMemo, useState, type CSSProperties } from "react";
-import { getAccessibleCities } from "../../api/cities.api";
 import type { City } from "../../api/cities.api";
 import { getTripGoals } from "../../api/trip-goals.api";
 import type { TripGoal } from "../../api/trip-goals.api";
 import { AccordionSection } from "../../components/AccordionSection";
 import {
   getCustomReport,
+  getCustomReportReferences,
   downloadCustomReportExcel,
   type CustomReportMetric,
   type CustomReportGroupMode,
@@ -1370,12 +1370,12 @@ export function ReportsCustomPage() {
       setReferencesLoading(true);
 
       try {
-        const [citiesData, goalsData] = await Promise.all([
-          getAccessibleCities(false),
+        const [referencesData, goalsData] = await Promise.all([
+          getCustomReportReferences(),
           getTripGoals(false),
         ]);
 
-        setCities(citiesData);
+        setCities(referencesData.cities);
         setTripGoals(goalsData);
       } catch {
         setError("Не вдалося завантажити довідники");
@@ -1558,7 +1558,7 @@ export function ReportsCustomPage() {
         <div>
           <h1>Користувацький звіт</h1>
           <p>
-            Налаштовувана аналітика за періодами, містами, нарядами та показниками
+            Налаштовувана аналітика за періодами, усіма містами, нарядами та показниками
           </p>
         </div>
       </div>
@@ -1705,7 +1705,7 @@ export function ReportsCustomPage() {
                 }}
                 disabled={referencesLoading}
               >
-                <option value={0}>Усі доступні міста</option>
+                <option value={0}>Усі міста</option>
 
                 {cities.map((city) => (
                   <option key={city.id} value={city.id}>

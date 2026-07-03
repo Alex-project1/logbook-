@@ -34,6 +34,14 @@ export type AdminUserRow = {
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
+  lastLoginAt: string | null;
+  lastLoginIp: string | null;
+  lastLoginUserAgent: string | null;
+  lastLoginCountry: string | null;
+  lastLoginRegion: string | null;
+  lastLoginCity: string | null;
+  lastLoginTimezone: string | null;
+  lastLoginIsp: string | null;
   role: {
     id: number;
     code: string;

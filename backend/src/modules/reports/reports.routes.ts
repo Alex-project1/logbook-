@@ -12,7 +12,7 @@ import {
   getVehiclesTableReport,
   getAlarmsReport,
 } from "./reports.controller";
-import { getCustomReport } from "./reports.custom.controller";
+import { getCustomReport, getCustomReportReferences } from "./reports.custom.controller";
 import {
   exportEmployeesTableExcel,
   exportReportsExcel,
@@ -27,6 +27,7 @@ import { exportCustomReportExcel } from "./reports.custom.export.controller";
 const router = Router();
 
 router.get("/general", requireAdminAuth, getGeneralReport);
+router.get("/custom/references", requireAdminAuth, getCustomReportReferences);
 router.get("/custom", requireAdminAuth, getCustomReport);
 router.get("/trips-table", requireAdminAuth, getTripsTableReport);
 router.get("/shifts-table", requireAdminAuth, getShiftsTableReport);

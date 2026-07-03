@@ -1,4 +1,5 @@
 import { http } from "./http";
+import type { City } from "./cities.api";
 
 export type ReportFilters = {
   dateFrom?: string;
@@ -1361,6 +1362,18 @@ function buildCustomReportParams(filters: CustomReportFilters) {
   }
 
   return params;
+}
+
+export type CustomReportReferences = {
+  cities: City[];
+};
+
+export async function getCustomReportReferences(): Promise<CustomReportReferences> {
+  const response = await http.get<{ data: CustomReportReferences }>(
+    "/api/admin/reports/custom/references",
+  );
+
+  return response.data.data;
 }
 
 export async function getCustomReport(
