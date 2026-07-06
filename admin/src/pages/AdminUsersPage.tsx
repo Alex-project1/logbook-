@@ -89,9 +89,9 @@ const initialForm: AdminUserForm = {
 };
 
 const roleLabels: Record<string, string> = {
-  admin: "Администратор",
-  viewer: "Наблюдатель",
-  super_admin: "Супер администратор",
+  admin: "Адміністратор",
+  viewer: "Спостерігач",
+  super_admin: "Супер адміністратор",
 };
 
 const KYIV_TIME_ZONE = "Europe/Kyiv";
@@ -128,13 +128,13 @@ function formatIpAddress(value: string | null | undefined) {
 }
 
 function getIpHint(value: string | null | undefined) {
-  if (!value) return "IP не определён";
+  if (!value) return "IP не визначено";
 
   if (value === "::1" || value === "127.0.0.1") {
-    return "Вход с этого же компьютера или локального сервера";
+    return "Вхід із цього ж комп'ютера або локального сервера";
   }
 
-  return "IP-адрес подключения";
+  return "IP-адреса підключення";
 }
 
 
@@ -160,36 +160,36 @@ function formatLoginLocation(location: LoginLocationInfo) {
     .map((part) => part?.trim())
     .filter(Boolean);
 
-  return parts.length ? parts.join(", ") : "Локация не определена";
+  return parts.length ? parts.join(", ") : "Локація не визначена";
 }
 
 function formatLoginLocationDetails(location: LoginLocationInfo) {
   if (isLocalIp(location.ipAddress)) {
-    return "Вход с этого же компьютера или локального сервера";
+    return "Вхід із цього ж комп'ютера або локального сервера";
   }
 
   const parts = [
     location.ipAddress ? `IP: ${formatIpAddress(location.ipAddress)}` : null,
     location.isp ? `Провайдер: ${location.isp}` : null,
-    location.timezone ? `Часовой пояс: ${location.timezone}` : null,
+    location.timezone ? `Часовий пояс: ${location.timezone}` : null,
   ].filter(Boolean);
 
-  return parts.length ? parts.join(" · ") : "Локация по IP не определена";
+  return parts.length ? parts.join(" · ") : "Локація IP не визначена";
 }
 
 function getFailureReasonLabel(value: string | null | undefined) {
   const labels: Record<string, string> = {
-    VALIDATION_ERROR: "Некорректно заполнена форма",
-    USER_NOT_FOUND: "Пользователь не найден",
-    USER_INACTIVE: "Пользователь выключен или удалён",
-    INVALID_PASSWORD: "Неверный пароль",
+    VALIDATION_ERROR: "Некоректно заповнена форма",
+    USER_NOT_FOUND: "Користувач не знайдено",
+    USER_INACTIVE: "Користувач вимкнено або видалено",
+    INVALID_PASSWORD: "Невірний пароль",
   };
 
   return value ? labels[value] ?? value : "—";
 }
 
 function getBrowserInfo(userAgent: string | null | undefined) {
-  if (!userAgent) return "Браузер не определён";
+  if (!userAgent) return "Браузер не визначений";
 
   const browserMatchers: Array<[RegExp, string]> = [
     [/Edg\/(\d+)/, "Microsoft Edge"],
@@ -208,11 +208,11 @@ function getBrowserInfo(userAgent: string | null | undefined) {
     }
   }
 
-  return "Браузер не определён";
+  return "Браузер не визначений";
 }
 
 function getOsInfo(userAgent: string | null | undefined) {
-  if (!userAgent) return "ОС не определена";
+  if (!userAgent) return "ОС не визначено";
 
   if (/Windows NT 10\.0/.test(userAgent)) return "Windows 10/11";
   if (/Windows NT 6\.3/.test(userAgent)) return "Windows 8.1";
@@ -223,16 +223,16 @@ function getOsInfo(userAgent: string | null | undefined) {
   if (/Mac OS X/.test(userAgent)) return "macOS";
   if (/Linux/.test(userAgent)) return "Linux";
 
-  return "ОС не определена";
+  return "ОС не визначено";
 }
 
 function getDeviceInfo(userAgent: string | null | undefined) {
-  if (!userAgent) return "Устройство не определено";
+  if (!userAgent) return "Пристрій не визначено";
 
   if (/iPad|Tablet/.test(userAgent)) return "Планшет";
   if (/Mobile|iPhone|Android/.test(userAgent)) return "Телефон";
 
-  return "Компьютер";
+  return "Комп'ютер";
 }
 
 function formatUserAgentShort(userAgent: string | null | undefined) {
@@ -976,7 +976,7 @@ export function AdminUsersPage() {
                                 </div>
                               </>
                             ) : (
-                              <div className="muted-text">Ещё не входил</div>
+                              <div className="muted-text">Ще не входив</div>
                             )}
                           </td>
 
@@ -1044,9 +1044,9 @@ export function AdminUsersPage() {
       <div className="panel-card table-card">
         <div className="table-header">
           <div>
-            <h2>Журнал входов</h2>
+            <h2>Журнал входів</h2>
             <p>
-              Последние попытки входа в админку · Всего: {" "}
+            Останні спроби входу в адмінку · Всього: {" "}
               {(loginLogsPagination?.total ?? 0).toLocaleString("uk-UA")}
             </p>
           </div>
@@ -1070,30 +1070,30 @@ export function AdminUsersPage() {
               onClick={handleLoginLogsRefresh}
               disabled={loginLogsLoading}
             >
-              {loginLogsLoading ? "Обновляем..." : "Обновить"}
+              {loginLogsLoading ? "Оновлюємо..." : "Оновити"}
             </button>
           </div>
         </div>
 
         {loginLogsLoading ? (
-          <div className="empty-state">Загрузка журнала входов...</div>
+          <div className="empty-state">Завантаження журналу входів...</div>
         ) : loginLogs.length === 0 ? (
-          <div className="empty-state">Журнал входов пустой</div>
+          <div className="empty-state">Журнал входів пустий</div>
         ) : (
           <>
             <div className="stats-grid report-stats-grid">
               <div className="stat-card">
-                <span>Успешных входов на странице</span>
+                <span>Успішних входів на сторінці</span>
                 <strong>{loginLogPageStats.successCount}</strong>
               </div>
 
               <div className="stat-card">
-                <span>Ошибок входа на странице</span>
+                <span>Помилка входу на сторінці</span>
                 <strong>{loginLogPageStats.failedCount}</strong>
               </div>
 
               <div className="stat-card">
-                <span>IP-адресов на странице</span>
+                <span>IP-адрес на сторінці</span>
                 <strong>{loginLogPageStats.uniqueIpCount}</strong>
               </div>
             </div>
@@ -1102,12 +1102,12 @@ export function AdminUsersPage() {
               <table className="data-table admin-login-logs-table">
                 <thead>
                   <tr>
-                    {renderLoginLogSortableHeader("Время", "createdAt")}
+                    {renderLoginLogSortableHeader("Час", "createdAt")}
                     {renderLoginLogSortableHeader("Пользователь", "userName")}
-                    {renderLoginLogSortableHeader("Логин", "login")}
+                    {renderLoginLogSortableHeader("Логін", "login")}
                     {renderLoginLogSortableHeader("Результат", "success")}
-                    {renderLoginLogSortableHeader("Откуда", "locationCity")}
-                    {renderLoginLogSortableHeader("Устройство", "userAgent")}
+                    {renderLoginLogSortableHeader("Звідки", "locationCity")}
+                    {renderLoginLogSortableHeader("Пристрій", "userAgent")}
                   </tr>
                 </thead>
 
@@ -1116,7 +1116,7 @@ export function AdminUsersPage() {
                     <tr key={log.id}>
                       <td>
                         <strong>{formatDateTime(log.createdAt)}</strong>
-                        <div className="muted-text">по Киеву</div>
+                        <div className="muted-text">по Києву</div>
                       </td>
                       <td>
                         <strong>{log.user?.name ?? log.userName ?? "—"}</strong>
@@ -1132,11 +1132,11 @@ export function AdminUsersPage() {
                       <td>
                         {log.success ? (
                           <span className="status-badge status-active">
-                            Успешный вход
+                            Успішний вхід
                           </span>
                         ) : (
                           <span className="status-badge status-inactive">
-                            Ошибка входа
+                            Помилка входу
                           </span>
                         )}
                         {!log.success && log.failureReason && (
