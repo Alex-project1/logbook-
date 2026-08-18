@@ -87,6 +87,7 @@ import com.oh.routemaster.data.local.ShiftDraftStore
 import com.oh.routemaster.data.local.PendingSubmissionItem
 
 import com.oh.routemaster.data.local.PendingSubmissionStore
+import com.oh.routemaster.data.local.TokenStore
 
 import com.oh.routemaster.data.local.PENDING_KIND_GBR_SHIFT
 
@@ -95,6 +96,7 @@ import com.oh.routemaster.data.local.PENDING_KIND_POST_DUTY
 import com.oh.routemaster.data.remote.AdditionalAlarmReasonDto
 
 import com.oh.routemaster.data.remote.ApiClient
+import com.oh.routemaster.data.remote.callWithSessionRetry
 
 import com.oh.routemaster.data.remote.BootstrapMobileUserDto
 
@@ -194,7 +196,7 @@ private enum class RegularAlarmType(
 
 ) {
 
-    FALSE("Ложна", false),
+    FALSE("Хибна", false),
 
     COMBAT("Бойова", true)
 
@@ -336,13 +338,19 @@ private data class ShiftFormDraftSnapshot(
 
 fun NewShiftScreen(
 
-    accessToken: String
+    accessToken: String,
+
+    onAccessTokenUpdated: (String) -> Unit = {}
 
 ) {
 
     val scope = rememberCoroutineScope()
 
     val context = LocalContext.current
+
+    val tokenStore = remember { TokenStore(context.applicationContext) }
+
+    var currentAccessToken by remember(accessToken) { mutableStateOf(accessToken) }
 
     val bootstrapStore = remember { MobileBootstrapStore(context.applicationContext) }
 
@@ -564,11 +572,31 @@ fun NewShiftScreen(
 
                     val refreshedBootstrap = withContext(Dispatchers.IO) {
 
-                        ApiClient.api.getBootstrap(
+                        callWithSessionRetry(
 
-                            authorization = "Bearer $accessToken"
+                            context = context.applicationContext,
 
-                        )
+                            accessToken = currentAccessToken
+
+                        ) { validToken ->
+
+                            ApiClient.api.getBootstrap(
+
+                                authorization = "Bearer $validToken"
+
+                            )
+
+                        }
+
+                    }
+
+                    val latestToken = tokenStore.accessTokenFlow.firstOrNull()
+
+                    if (!latestToken.isNullOrBlank()) {
+
+                        currentAccessToken = latestToken
+
+                        onAccessTokenUpdated(latestToken)
 
                     }
 
@@ -1289,13 +1317,35 @@ fun NewShiftScreen(
 
             val response = withContext(Dispatchers.IO) {
 
-                ApiClient.api.createPostDuty(
+                callWithSessionRetry(
 
-                    authorization = "Bearer $accessToken",
+                    context = context.applicationContext,
 
-                    body = body
+                    accessToken = currentAccessToken
 
-                )
+                ) { validToken ->
+
+                    ApiClient.api.createPostDuty(
+
+                        authorization = "Bearer $validToken",
+
+                        body = body
+
+                    )
+
+                }
+
+            }
+
+
+
+            val latestToken = tokenStore.accessTokenFlow.firstOrNull()
+
+            if (!latestToken.isNullOrBlank()) {
+
+                currentAccessToken = latestToken
+
+                onAccessTokenUpdated(latestToken)
 
             }
 
@@ -1655,13 +1705,35 @@ fun validateGbrForm(data: MobileBootstrapDto): GbrFormErrors {
 
             val response = withContext(Dispatchers.IO) {
 
-                ApiClient.api.createMobileShift(
+                callWithSessionRetry(
 
-                    authorization = "Bearer $accessToken",
+                    context = context.applicationContext,
 
-                    body = body
+                    accessToken = currentAccessToken
 
-                )
+                ) { validToken ->
+
+                    ApiClient.api.createMobileShift(
+
+                        authorization = "Bearer $validToken",
+
+                        body = body
+
+                    )
+
+                }
+
+            }
+
+
+
+            val latestToken = tokenStore.accessTokenFlow.firstOrNull()
+
+            if (!latestToken.isNullOrBlank()) {
+
+                currentAccessToken = latestToken
+
+                onAccessTokenUpdated(latestToken)
 
             }
 

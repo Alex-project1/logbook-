@@ -7,7 +7,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object ApiClient {
-private const val BASE_URL = "https://api.avdemo.uk/"
+private const val BASE_URL = "https://routmaster-backend.ohholding.com.ua/"
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY

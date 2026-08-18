@@ -6,6 +6,7 @@ import com.google.firebase.messaging.RemoteMessage
 import com.oh.routemaster.data.local.TokenStore
 import com.oh.routemaster.data.remote.ApiClient
 import com.oh.routemaster.data.remote.DeviceTokenRequest
+import com.oh.routemaster.data.remote.callWithSessionRetry
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 
@@ -19,14 +20,19 @@ class RouteMasterFirebaseMessagingService : FirebaseMessagingService() {
 
             if (!accessToken.isNullOrBlank()) {
                 try {
-                    ApiClient.api.registerDeviceToken(
-                        authorization = "Bearer $accessToken",
-                        body = DeviceTokenRequest(
-                            token = token,
-                            platform = "android",
-                            deviceName = Build.MODEL
+                    callWithSessionRetry(
+                        context = applicationContext,
+                        accessToken = accessToken
+                    ) { validToken ->
+                        ApiClient.api.registerDeviceToken(
+                            authorization = "Bearer $validToken",
+                            body = DeviceTokenRequest(
+                                token = token,
+                                platform = "android",
+                                deviceName = Build.MODEL
+                            )
                         )
-                    )
+                    }
                 } catch (error: Exception) {
                     error.printStackTrace()
                 }

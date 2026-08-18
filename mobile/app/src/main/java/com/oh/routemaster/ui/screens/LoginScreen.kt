@@ -2,12 +2,14 @@ package com.oh.routemaster.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -23,11 +25,13 @@ import androidx.compose.ui.unit.dp
 fun LoginScreen(
     login: String,
     password: String,
+    rememberMe: Boolean,
     loading: Boolean,
     status: String,
     error: String,
     onLoginChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
+    onRememberMeChange: (Boolean) -> Unit,
     onSubmit: () -> Unit
 ) {
     Column(
@@ -72,6 +76,21 @@ fun LoginScreen(
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
                 )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Checkbox(
+                        checked = rememberMe,
+                        onCheckedChange = onRememberMeChange
+                    )
+
+                    Text(
+                        text = "Запамʼятати мене",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
 
                 Button(
                     onClick = onSubmit,

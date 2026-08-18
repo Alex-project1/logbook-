@@ -29,7 +29,8 @@ class PendingSubmissionWorker(
             val result = syncPendingSubmissions(
                 accessToken = accessToken,
                 store = store,
-                gson = gson
+                gson = gson,
+                context = applicationContext
             )
 
             if (result.remaining == 0) {

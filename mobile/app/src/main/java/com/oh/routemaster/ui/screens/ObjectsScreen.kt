@@ -69,8 +69,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val OBJECTS_MAP_TAG = "RM_OBJECTS_MAP"
-private const val OBJECTS_WEB_BASE_URL = "https://api.avdemo.uk/"
-private const val OBJECTS_WEB_HOST = "api.avdemo.uk"
+private const val OBJECTS_WEB_BASE_URL = "https://routmaster-backend.ohholding.com.ua/"
+private const val OBJECTS_WEB_HOST = "routmaster-backend.ohholding.com.ua"
 private const val OBJECTS_MAP_ASSET_VERSION = "20260605"
 
 @Composable
@@ -839,7 +839,7 @@ private fun buildObjectsMapHtml(
         name="viewport"
         content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"
     />
-<link rel="stylesheet" href="https://api.avdemo.uk/api/mobile/objects/map-assets/leaflet.css?v=$OBJECTS_MAP_ASSET_VERSION">
+<link rel="stylesheet" href="https://routmaster-backend.ohholding.com.ua/api/mobile/objects/map-assets/leaflet.css?v=$OBJECTS_MAP_ASSET_VERSION">
     <style>
         html, body {
             position: fixed;
@@ -1209,7 +1209,7 @@ private fun buildObjectsMapHtml(
         </div>
     </div>
 
-    <script src="https://api.avdemo.uk/api/mobile/objects/map-assets/leaflet.js?v=$OBJECTS_MAP_ASSET_VERSION"></script>
+    <script src="https://routmaster-backend.ohholding.com.ua/api/mobile/objects/map-assets/leaflet.js?v=$OBJECTS_MAP_ASSET_VERSION"></script>
 
     <script>
         function log(message) {
@@ -1250,7 +1250,7 @@ private fun buildObjectsMapHtml(
                 closePopupOnClick: false
             }).setView([cityCenter.lat, cityCenter.lng], 12);
 
-            L.tileLayer('https://api.avdemo.uk/api/mobile/objects/tile/{z}/{x}/{y}.png?v=$OBJECTS_MAP_ASSET_VERSION', {
+            L.tileLayer('https://routmaster-backend.ohholding.com.ua/api/mobile/objects/tile/{z}/{x}/{y}.png?v=$OBJECTS_MAP_ASSET_VERSION', {
                 maxZoom: 19,
                 minZoom: 1,
                 attribution: ''

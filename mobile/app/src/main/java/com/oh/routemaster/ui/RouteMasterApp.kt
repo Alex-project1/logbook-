@@ -43,6 +43,7 @@ import com.oh.routemaster.data.local.MobileBootstrapStore
 import com.oh.routemaster.data.local.PendingSubmissionStore
 import com.oh.routemaster.data.local.TokenStore
 import com.oh.routemaster.data.remote.ApiClient
+import com.oh.routemaster.data.remote.callWithSessionRetry
 import com.oh.routemaster.data.remote.BootstrapMobileUserDto
 import com.oh.routemaster.data.remote.MobileBootstrapDto
 import com.oh.routemaster.data.remote.MobileLoginRequest
@@ -101,6 +102,7 @@ fun RouteMasterApp() {
 
         var login by remember { mutableStateOf("") }
         var password by remember { mutableStateOf("") }
+        var rememberMe by remember { mutableStateOf(false) }
 
         var unreadCount by remember { mutableStateOf(0) }
         var loading by remember { mutableStateOf(false) }
@@ -126,9 +128,14 @@ fun RouteMasterApp() {
         suspend fun refreshBootstrapContext(token: String): MobileBootstrapDto? {
             return try {
                 val data = withContext(Dispatchers.IO) {
-                    ApiClient.api.getBootstrap(
-                        authorization = "Bearer $token"
-                    )
+                    callWithSessionRetry(
+                        context = context.applicationContext,
+                        accessToken = token,
+) { validToken ->
+                        ApiClient.api.getBootstrap(
+                            authorization = "Bearer $validToken"
+                        )
+                    }
                 }
 
                 withContext(Dispatchers.IO) {
@@ -136,7 +143,13 @@ fun RouteMasterApp() {
                 }
 
                 applyBootstrapContext(data)
-                unreadCount = data.notifications?.unreadCount ?: loadUnreadCount(token)
+
+                val latestToken = tokenStore.accessTokenFlow.firstOrNull()
+                if (!latestToken.isNullOrBlank()) {
+                    savedToken = latestToken
+                }
+
+                unreadCount = data.notifications?.unreadCount ?: loadUnreadCount(savedToken.orEmpty())
                 data
             } catch (exception: Exception) {
                 exception.printStackTrace()
@@ -151,6 +164,13 @@ fun RouteMasterApp() {
 
         LaunchedEffect(Unit) {
             savedToken = tokenStore.accessTokenFlow.firstOrNull()
+
+            val rememberedCredentials = tokenStore.getRememberedCredentials()
+            if (rememberedCredentials != null) {
+                login = rememberedCredentials.login
+                password = rememberedCredentials.password
+                rememberMe = true
+            }
 
             if (!savedToken.isNullOrBlank()) {
                 PendingSubmissionWorkScheduler.schedulePeriodic(context.applicationContext)
@@ -187,11 +207,13 @@ fun RouteMasterApp() {
                 LoginScreen(
                     login = login,
                     password = password,
+                    rememberMe = rememberMe,
                     loading = loading,
                     status = status,
                     error = error,
                     onLoginChange = { login = it },
                     onPasswordChange = { password = it },
+                    onRememberMeChange = { rememberMe = it },
                     onSubmit = {
                         if (login.isBlank() || password.isBlank()) {
                             error = "Введіть логін і пароль"
@@ -213,6 +235,15 @@ fun RouteMasterApp() {
                                     )
                                 }
 
+                                if (rememberMe) {
+                                    tokenStore.saveRememberedCredentials(
+                                        login = login.trim(),
+                                        password = password
+                                    )
+                                } else {
+                                    tokenStore.clearRememberedCredentials()
+                                }
+
                                 tokenStore.saveAccessToken(response.accessToken)
                                 savedToken = response.accessToken
                                 mobileUser = response.user
@@ -223,7 +254,8 @@ fun RouteMasterApp() {
                                 registerFcmToken(
                                     accessToken = response.accessToken,
                                     onStatus = { status = it },
-                                    onError = { error = it }
+                                    onError = { error = it },
+                                    context = context.applicationContext
                                 )
 
                                 PendingSubmissionWorkScheduler.schedulePeriodic(context.applicationContext)
@@ -289,7 +321,8 @@ fun RouteMasterApp() {
                                         registerFcmToken(
                                             accessToken = savedToken.orEmpty(),
                                             onStatus = { status = it },
-                                            onError = { error = it }
+                                            onError = { error = it },
+                                            context = context.applicationContext
                                         )
                                     },
                                     onRefreshData = {
@@ -304,8 +337,14 @@ fun RouteMasterApp() {
                                                     syncPendingSubmissions(
                                                         accessToken = savedToken.orEmpty(),
                                                         store = pendingStore,
-                                                        gson = gson
+                                                        gson = gson,
+                                                        context = context.applicationContext
                                                     )
+                                                }
+
+                                                val latestToken = tokenStore.accessTokenFlow.firstOrNull()
+                                                if (!latestToken.isNullOrBlank()) {
+                                                    savedToken = latestToken
                                                 }
 
                                                 status = when {
@@ -328,7 +367,10 @@ fun RouteMasterApp() {
 
                             AppScreen.NEW_SHIFT -> {
                                 NewShiftScreen(
-                                    accessToken = savedToken.orEmpty()
+                                    accessToken = savedToken.orEmpty(),
+                                    onAccessTokenUpdated = { refreshedToken ->
+                                        savedToken = refreshedToken
+                                    }
                                 )
                             }
 
@@ -367,7 +409,8 @@ fun RouteMasterApp() {
                                             registerFcmToken(
                                                 accessToken = savedToken.orEmpty(),
                                                 onStatus = { status = it },
-                                                onError = { error = it }
+                                                onError = { error = it },
+                                                context = context.applicationContext
                                             )
                                         },
                                         onRefreshData = {
@@ -382,8 +425,14 @@ fun RouteMasterApp() {
                                                         syncPendingSubmissions(
                                                             accessToken = savedToken.orEmpty(),
                                                             store = pendingStore,
-                                                            gson = gson
+                                                            gson = gson,
+                                                            context = context.applicationContext
                                                         )
+                                                    }
+
+                                                    val latestToken = tokenStore.accessTokenFlow.firstOrNull()
+                                                    if (!latestToken.isNullOrBlank()) {
+                                                        savedToken = latestToken
                                                     }
 
                                                     status = when {
